@@ -2,7 +2,28 @@
 from __future__ import absolute_import, unicode_literals
 from gestionatr.output.messages.sw_m1 import *
 
-# Paso 02 -> C1 MensajeRechazo
+
+# Paso 02
+class MensajeRechazoModificacionDeATRUnidir(MensajeRechazo):
+    _sort_order = ('mensaje_rechazo_moficacion_de_atr_unidir', 'cabecera', 'rechazos')
+
+    def __init__(self):
+        self.mensaje_rechazo_moficacion_de_atr_unidir = XmlField(
+            'MensajeRechazoModificacionDeATRUnidir', attributes={
+                'xmlns': 'http://localhost/elegibilidad'}
+        )
+        self.cabecera = Cabecera()
+        self.rechazos = Rechazos()
+        super(MensajeRechazo, self).__init__('MensajeRechazoModificacionDeATRUnidir', 'mensaje_rechazo_moficacion_de_atr_unidir')
+
+
+class Rechazos(Rechazos):
+
+    _sort_order = ('rechazos', 'fecha_rechazo', 'rechazo_list', 'registros_documento', 'datos_cau')
+
+    def __init__(self):
+        super(Rechazos, self).__init__()
+        self.datos_cau = []
 
 
 # Paso 05

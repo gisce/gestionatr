@@ -2,6 +2,19 @@
 from gestionatr.output.messages.sw_b1 import *
 
 
+# Paso 02
+class DatosAceptacion(DatosAceptacion):
+
+    _sort_order = ('datos_aceptacion', 'motivo', 'fecha_aceptacion', 'potencia_actual',
+                   'actuacion_campo', 'fecha_ultima_lectura_firme', 'tipo_activacion_prevista',
+                   'fecha_activacion_prevista')
+
+    def __init__(self):
+        super(DatosAceptacion, self).__init__()
+        self.motivo = XmlField('Motivo')
+
+# Paso 04 -> B1.MensajeAceptacionAnulacionBaja
+
 # Paso 05
 class MensajeActivacionBajaUnidireccional(XmlModel):
 

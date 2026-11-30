@@ -117,7 +117,8 @@ class Autoconsumo(XmlModel):
 
 class DatosCAU(XmlModel):
 
-    _sort_order = ('datos_suministro', 'cau', 'tipo_autoconsumo', 'tipo_subseccion', 'colectivo', 'datos_inst_gen')
+    _sort_order = ('datos_suministro', 'cau', 'tipo_autoconsumo', 'tipo_subseccion', 'colectivo',
+                   'datos_reparto', 'datos_inst_gen')
 
     def __init__(self):
         self.datos_cau = XmlField('DatosCAU')
@@ -125,6 +126,7 @@ class DatosCAU(XmlModel):
         self.tipo_autoconsumo = XmlField('TipoAutoconsumo')
         self.tipo_subseccion = XmlField('TipoSubseccion')
         self.colectivo = XmlField('Colectivo')
+        self.datos_reparto = DatosReparto()
         self.datos_inst_gen = DatosInstGen()
         super(DatosCAU, self).__init__('DatosCAU', 'datos_cau')
 
@@ -137,6 +139,19 @@ class DatosSuministro(XmlModel):
         self.datos_suministro = XmlField('DatosSuministro')
         self.tipo_cups = XmlField('TipoCUPS')
         super(DatosSuministro, self).__init__('DatosSuministro', 'datos_suministro')
+
+
+class DatosReparto(XmlModel):
+
+    _sort_order = ('datos_reparto', 'fecha_inicio_reparto', 'ind_reparto_horario',
+                   'coeficiente_reparto')
+
+    def __init__(self):
+        self.datos_reparto = XmlField('DatosReparto')
+        self.fecha_inicio_reparto = XmlField('FechaInicioReparto')
+        self.ind_reparto_horario = XmlField('IndRepartoHorario')
+        self.coeficiente_reparto = XmlField('CoeficienteReparto')
+        super(DatosReparto, self).__init__('DatosReparto', 'datos_reparto')
 
 
 class DatosInstGen(XmlModel):
@@ -258,7 +273,7 @@ class DatosAceptacion(XmlModel):
 
 class Contrato(XmlModel):
 
-    _sort_order = ('contrato', 'id_contrato', 'data_finalitzacio', 'ref_catastro',
+    _sort_order = ('contrato', 'id_contrato', 'fecha_inicio', 'data_finalitzacio', 'ref_catastro',
                    'ref_catastro_finca', 'utm', 'autoconsumo', 'tipo_contrato_atr',
                    'cups_principal', 'condiciones_contractuales', 'tipo_activacion_prevista',
                    'fecha_activacion_prevista')
@@ -266,11 +281,13 @@ class Contrato(XmlModel):
     def __init__(self):
         self.contrato = XmlField('Contrato')
         self.id_contrato = IdContrato()
+        self.fecha_inicio = XmlField('FechaInicio')
         self.data_finalitzacio = XmlField('FechaFinalizacion')
         self.ref_catastro = XmlField('RefCatastro')
         self.ref_catastro_finca = XmlField('RefCatastroFinca')
         self.utm = UTM()
         self.autoconsumo = Autoconsumo()
+
         self.tipo_contrato_atr = XmlField('TipoContratoATR')
         self.cups_principal = XmlField('CUPSPrincipal')
         self.condiciones_contractuales = CondicionesContractuales()
