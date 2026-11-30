@@ -40,7 +40,8 @@ class FacturaATR(XmlModel):
     _sort_order = (
         'factura_atr', 'datos_generales_factura_atr', 'potencia',
         'exceso_potencia', 'energia_activa', 'energia_reactiva',
-        'energia_capacitiva', 'autoconsumo', 'cargos',
+        'energia_capacitiva', 'autoconsumo', 'cargos', 'justificacion_rectificacion',
+        'intereses_por_rectificacion', 'prorrateo_regularizacion',
         'impuesto_electrico', 'alquileres', 'importe_intereses',
         'concepto_repercutible', 'iva', 'iva_reducido', 'medidas',
         'informacion_al_consumidor'
@@ -56,6 +57,9 @@ class FacturaATR(XmlModel):
         self.energia_capacitiva = EnergiaCapacitiva()
         self.autoconsumo = Autoconsumo()
         self.cargos = Cargos()
+        self.justificacion_rectificacion = JustificacionRectificacion()
+        self.intereses_por_rectificacion = InteresesPorRectificacion()
+        self.prorrateo_regularizacion = ProrrateoRegularizacion()
         self.impuesto_electrico = ImpuestoElectrico()
         self.alquileres = Alquileres()
         self.importe_intereses = XmlField('ImporteIntereses')
@@ -95,15 +99,17 @@ class Cliente(IdCliente):
 class DatosGeneralesFactura(XmlModel):
 
     _sort_order = (
-        'datos_generales_factura', 'codigo_fiscal_factura', 'tipo_factura',
-        'motivo_facturacion', 'codigo_factura_rectificada_anulada',
-        'expediente', 'fecha_factura', 'identificador_emisora', 'comentarios',
-        'importe_total_factura', 'saldo_factura', 'tipo_moneda'
+        'datos_generales_factura', 'recibo', 'codigo_fiscal_factura', 'factura_dispuesta_al_pago',
+        'tipo_factura', 'motivo_facturacion', 'codigo_factura_rectificada_anulada',
+        'codigo_factura_abono', 'expediente', 'fecha_factura', 'identificador_emisora',
+        'comentarios', 'importe_total_factura', 'saldo_factura', 'tipo_moneda'
     )
 
     def __init__(self):
         self.datos_generales_factura = XmlField('DatosGeneralesFactura')
+        self.recibo = XmlField('Recibo')
         self.codigo_fiscal_factura = XmlField('CodigoFiscalFactura')
+        self.factura_dispuesta_al_pago = XmlField('FacturaDispuestaAlPago')
         self.tipo_factura = XmlField('TipoFactura')
         self.motivo_facturacion = XmlField('MotivoFacturacion')
         self.codigo_factura_rectificada_anulada = XmlField('CodigoFacturaRectificadaAnulada')
@@ -134,7 +140,7 @@ class Expediente(XmlModel):
 class DatosFacturaATR(XmlModel):
 
     _sort_order = (
-        'datos_factura_atr', 'fecha_boe', 'tipo_autoconsumo', 'tipo_subseccion', 'tipo_cups', 'cau',
+        'datos_factura_atr', 'fecha_boe', 'tipo_cups', 'cau',
         'duracion_inf_anio', 'tarifa_atr_fact', 'modo_control_potencia',
         'marca_medida_con_perdidas', 'vas_trafo', 'porcentaje_perdidas',
         'indicativo_curva_carga', 'periodo_cch', 'periodo', 'tipo_pm'
@@ -143,8 +149,6 @@ class DatosFacturaATR(XmlModel):
     def __init__(self):
         self.datos_factura_atr = XmlField('DatosFacturaATR')
         self.fecha_boe = XmlField('FechaBOE', rep=rep_fecha_sin_hora)
-        self.tipo_autoconsumo = XmlField('TipoAutoconsumo')
-        self.tipo_subseccion = XmlField('TipoSubseccion')
         self.tipo_cups = XmlField('TipoCUPS')
         self.cau = XmlField('CAU')
         self.duracion_inf_anio = XmlField('DuracionInfAnio')
@@ -653,12 +657,15 @@ class Autoconsumo(XmlModel):
 class DatosCAU(XmlModel):
 
     _sort_order = (
-        'datos_cau', 'cau', 'colectivo', 'esquema_medida', 'instalacion_gen_autoconsumo_list'
+        'datos_cau', 'cau', 'tipo_autoconsumo', 'tipo_subseccion', 'colectivo', 'esquema_medida',
+        'instalacion_gen_autoconsumo_list'
     )
 
     def __init__(self):
         self.datos_cau = XmlField('DatosCAU')
         self.cau = XmlField('CAU')
+        self.tipo_autoconsumo = XmlField('TipoAutoconsumo')
+        self.tipo_subseccion = XmlField('TipoSubseccion')
         self.colectivo = XmlField('Colectivo')
         self.esquema_medida = XmlField('EsquemaMedida')
         self.instalacion_gen_autoconsumo_list = []
@@ -682,6 +689,74 @@ class Cargos(XmlModel):
         )
 
 
+class JustificacionRectificacion(XmlModel):
+
+    _sort_order = (
+        'justificacion_rectificacion', 'motivo_rectificacion_facturacion', 'motivo_de_estimacion',
+        'comentarios'
+    )
+
+    def __init__(self):
+        self.justificacion_rectificacion = XmlField('JustificacionRectificacion')
+        self.motivo_rectificacion_facturacion = XmlField('MotivoRectificacionFacturacion')
+        self.motivo_de_estimacion = XmlField('MotivoDeEstimacion')
+        self.comentarios = XmlField('Comentarios')
+        super(JustificacionRectificacion, self).__init__(
+            'JustificacionRectificacion', 'justificacion_rectificacion'
+        )
+
+
+class FacturasRectificadas(XmlModel):
+
+    _sort_order = (
+        'facturas_rectificadas', 'numero_factura_rectificada'
+    )
+
+    def __init__(self):
+        self.facturas_rectificadas = XmlField('FacturasRectificadas')
+        self.numero_factura_rectificada = XmlField('NumeroFacturaRectificada')
+        super(FacturasRectificadas, self).__init__(
+            'FacturasRectificadas', 'facturas_rectificadas'
+        )
+
+
+class InteresesPorRectificacion(XmlModel):
+
+    _sort_order = (
+        'intereses_por_rectificacion', 'facturas_rectificadas', 'concepto_informado',
+        'magnitud_integrador', 'codigo_periodo', 'fecha_desde', 'fecha_hasta',
+        'unidades_concepto'
+    )
+
+    def __init__(self):
+        self.intereses_por_rectificacion = XmlField('InteresesPorRectificacion')
+        self.facturas_rectificadas = []
+        self.concepto_informado = XmlField('ConceptoInformado')
+        self.magnitud_integrador = XmlField('MagnitudIntegrador')
+        self.codigo_periodo = XmlField('CodigoPeriodo')
+        self.fecha_desde = XmlField('FechaDesde')
+        self.fecha_hasta = XmlField('FechaHasta')
+        self.unidades_concepto = XmlField('UnidadesConcepto', rep=rep_decimal(3))
+        super(InteresesPorRectificacion, self).__init__(
+            'InteresesPorRectificacion', 'intereses_por_rectificacion'
+        )
+
+
+class ProrrateoRegularizacion(XmlModel):
+
+    _sort_order = (
+        'prorrateo_regularizacion', 'importe_prorrateado', 'numero_prorrateos'
+    )
+
+    def __init__(self):
+        self.prorrateo_regularizacion = XmlField('ProrrateoRegularizacion')
+        self.importe_prorrateado = XmlField('ImporteProrrateado', rep=rep_decimal(2))
+        self.numero_prorrateos = XmlField('NumeroProrrateos')
+        super(ProrrateoRegularizacion, self).__init__(
+            'ProrrateoRegularizacion', 'prorrateo_regularizacion'
+        )
+
+
 class ImpuestoElectrico(XmlModel):
 
     _sort_order = (
@@ -692,7 +767,7 @@ class ImpuestoElectrico(XmlModel):
         self.impuesto_electrico = XmlField('ImpuestoElectrico')
         self.base_imponible = XmlField('BaseImponible', rep=rep_decimal(2))
         self.porcentaje = XmlField('Porcentaje', rep=rep_decimal(8))
-        self.importe = XmlField('Importe', rep=rep_decimal(2))
+        self.importe = XmlField('Importe', rep=rep_decimal(3))
         super(ImpuestoElectrico, self).__init__(
             'ImpuestoElectrico', 'impuesto_electrico'
         )
@@ -783,7 +858,7 @@ class Integrador(XmlModel):
     _sort_order = (
         'integrador', 'magnitud', 'codigo_periodo', 'constante_multiplicadora',
         'numero_ruedas_enteras', 'numero_ruedas_decimales', 'consumo_calculado',
-        'lectura_desde', 'lectura_hasta', 'ajuste', 'anomalia',
+        'lectura_desde', 'lectura_hasta', 'ajuste', 'motivo_estimacion',
         'fecha_hora_maximetro'
     )
 
@@ -804,7 +879,7 @@ class Integrador(XmlModel):
         self.lectura_desde = LecturaDesde()
         self.lectura_hasta = LecturaHasta()
         self.ajuste = Ajuste()
-        self.anomalia = Anomalia()
+        self.motivo_estimacion = MotivoEstimacion()
         self.fecha_hora_maximetro = XmlField(
             'FechaHoraMaximetro', rep=rep_fecha
         )
@@ -875,15 +950,30 @@ class PeriodoInfoAlConsumidor(XmlModel):
         super(PeriodoInfoAlConsumidor, self).__init__('Periodo', 'periodo')
 
 
-class Anomalia(XmlModel):
+class Evidencias(XmlModel):
 
-    _sort_order = ('anomalia', 'tipo_anomalia', 'comentarios')
+    _sort_order = ('evidencias', 'evidencias_distribuidor')
 
     def __init__(self):
-        self.anomalia = XmlField('Anomalia')
-        self.tipo_anomalia = XmlField('TipoAnomalia')
+        self.evidencias = XmlField('Evidencias')
+        self.evidencias_distribuidor = XmlField('EvidenciasDistribuidor')
+        super(Evidencias, self).__init__('Evidencias', 'evidencias')
+
+
+class MotivoEstimacion(XmlModel):
+
+    _sort_order = (
+        'motivo_estimacion', 'motivo_de_estimacion', 'comentarios', 'evidencias',
+        'fecha_intento_lectura'
+    )
+
+    def __init__(self):
+        self.motivo_estimacion = XmlField('MotivoEstimacion')
+        self.motivo_de_estimacion = XmlField('MotivoDeEstimacion')
         self.comentarios = XmlField('Comentarios')
-        super(Anomalia, self).__init__('Anomalia', 'anomalia')
+        self.evidencias = []
+        self.fecha_intento_lectura = XmlField('FechaIntentoLectura')
+        super(MotivoEstimacion, self).__init__('MotivoEstimacion', 'motivo_estimacion')
 
 
 class OtrasFacturas(XmlModel):

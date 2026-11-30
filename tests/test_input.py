@@ -2354,7 +2354,7 @@ class test_Q1(TestCaseCompat):
         self.assertEqual(len(models[1].integradores), 2)
         int2 = models[1].integradores[1]
         self.assertEqual(int2.codigo_periodo, u'30')
-        self.assertEqual(int2.constante_multiplicadora, u'1')
+        self.assertEqual(int2.constante_multiplicadora, u'1.0')
         self.assertEqual(int2.consumo_calculado, 5000.0)
         self.assertEqual(int2.fecha_hora_maximetro, u'2014-05-18T22:13:37')
         self.assertEqual(int2.magnitud, u'R3')

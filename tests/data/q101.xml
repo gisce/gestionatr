@@ -135,10 +135,10 @@
 			<Integrador>
 				<Magnitud>R2</Magnitud>
 				<CodigoPeriodo>20</CodigoPeriodo>
-				<ConstanteMultiplicadora>1</ConstanteMultiplicadora>
+				<ConstanteMultiplicadora>1.0</ConstanteMultiplicadora>
 				<NumeroRuedasEnteras>10</NumeroRuedasEnteras>
 				<NumeroRuedasDecimales>20</NumeroRuedasDecimales>
-				<ConsumoCalculado>5000</ConsumoCalculado>
+				<ConsumoCalculado>5000.000</ConsumoCalculado>
 				<LecturaDesde>
 					<Fecha>2014-04-18</Fecha>
 					<Procedencia>20</Procedencia>
@@ -159,10 +159,10 @@
 			<Integrador>
 				<Magnitud>R3</Magnitud>
 				<CodigoPeriodo>30</CodigoPeriodo>
-				<ConstanteMultiplicadora>1</ConstanteMultiplicadora>
+				<ConstanteMultiplicadora>1.0</ConstanteMultiplicadora>
 				<NumeroRuedasEnteras>10</NumeroRuedasEnteras>
 				<NumeroRuedasDecimales>20</NumeroRuedasDecimales>
-				<ConsumoCalculado>5000</ConsumoCalculado>
+				<ConsumoCalculado>5000.000</ConsumoCalculado>
 				<LecturaDesde>
 					<Fecha>2014-04-18</Fecha>
 					<Procedencia>30</Procedencia>
@@ -177,10 +177,10 @@
 			<Integrador>
 				<Magnitud>R3</Magnitud>
 				<CodigoPeriodo>30</CodigoPeriodo>
-				<ConstanteMultiplicadora>1</ConstanteMultiplicadora>
+				<ConstanteMultiplicadora>1.0</ConstanteMultiplicadora>
 				<NumeroRuedasEnteras>10</NumeroRuedasEnteras>
 				<NumeroRuedasDecimales>20</NumeroRuedasDecimales>
-				<ConsumoCalculado>5000</ConsumoCalculado>
+				<ConsumoCalculado>5000.000</ConsumoCalculado>
 				<LecturaDesde>
 					<Fecha>2014-04-18</Fecha>
 					<Procedencia>30</Procedencia>
@@ -238,10 +238,10 @@
         <CodigoPeriodo>92</CodigoPeriodo>
         <FechaDesde>2014-03-18</FechaDesde>
         <FechaHasta>2014-04-18</FechaHasta>
-        <UnidadesConcepto>27</UnidadesConcepto>
+        <UnidadesConcepto>27.000</UnidadesConcepto>
     </InteresesPorRectificacion>
     <ProrrateoRegularizacion>
-        <ImporteProrrateado>12.5</ImporteProrrateado>
+        <ImporteProrrateado>12.50</ImporteProrrateado>
         <NumeroProrrateos>4</NumeroProrrateos>
     </ProrrateoRegularizacion>
 </MensajeSaldoLecturasFacturacion>

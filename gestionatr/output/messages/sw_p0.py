@@ -44,8 +44,9 @@ class MensajeEnvioInformacionPS(XmlModel):
 
 class EnvioInformacionPS(XmlModel):
 
-    _sort_order = ('envio_informacion_ps', 'resultado_validacion_cliente', 'en_vigor',
-                   'estado_contratable', 'existe_solicitud_en_curso', 'tipo_solicitud_en_curso',
+    _sort_order = ('envio_informacion_ps', 'resultado_validacion_cliente',
+                   'suspension_suministro_impago', 'en_vigor',
+                   'estado_contratable', 'solicitud_en_curso',
                    'contrato', 'potencia_maxima_autorizada', 'tension_del_suministro',
                    'derechos_reconocidos', 'caracteristicas_pm', 'historia', 'cliente',
                    'equipo_list', 'doc_tecnica', 'expediente_anomalia_fraude',
@@ -54,10 +55,10 @@ class EnvioInformacionPS(XmlModel):
     def __init__(self):
         self.envio_informacion_ps = XmlField('EnvioInformacionPS')
         self.resultado_validacion_cliente = XmlField('ResultadoValidacionCliente')
+        self.suspension_suministro_impago = XmlField('SuspensionSuministroImpago')
         self.en_vigor = XmlField('EnVigor')
         self.estado_contratable = EstadoContratable()
-        self.existe_solicitud_en_curso = XmlField('ExisteSolicitudEnCurso')
-        self.tipo_solicitud_en_curso = XmlField('TipoSolicitudEnCurso')
+        self.solicitud_en_curso = SolicitudEnCurso()
         self.contrato = Contrato()
         self.potencia_maxima_autorizada = XmlField('PotenciaMaxAutorizada')
         self.tension_del_suministro = XmlField('TensionDelSuministro')
@@ -86,6 +87,18 @@ class EstadoContratable(XmlModel):
         super(EstadoContratable, self).__init__('EstadoContratable', 'estado_contratable')
 
 
+class SolicitudEnCurso(XmlModel):
+
+    _sort_order = ('solicitud_en_curso', 'tipo_solicitud_en_curso',
+                   'paso_cambio_comercializador_en_curso')
+
+    def __init__(self):
+        self.solicitud_en_curso = XmlField('SolicitudEnCurso')
+        self.tipo_solicitud_en_curso = XmlField('TipoSolicitudEnCurso')
+        self.paso_cambio_comercializador_en_curso = XmlField('PasoCambioComercializadorEnCurso')
+        super(SolicitudEnCurso, self).__init__('SolicitudEnCurso', 'solicitud_en_curso')
+
+
 class Cliente(Cliente):
     _sort_order = ('cliente', 'id_cliente', 'nombre', 'indicador_tipo_direccion', 'direccion_suministro', 'telefonos',
                    'correo_electronico')
@@ -97,11 +110,11 @@ class Cliente(Cliente):
 
 class Contrato(XmlModel):
 
-    _sort_order = ('contrato', 'tipo_contrato_atr', 'cups_principal', 'fecha_finalizacion',
-                   'ref_catastro', 'ref_catastro_finca', 'utm', 'autoconsumo',
-                   'fecha_ultimo_movimiento_tipo_autocons', 'ind_bono_social', 'ind_esencial',
-                   'fecha_ultimo_movimiento_ind_esencial','vivienda_habitual','cnae',
-                   'condiciones_contractuales', 'modo_facturacion_potencia', 'no_interrumpible',
+    _sort_order = ('contrato', 'tipo_contrato_atr', 'cups_principal', 'fecha_inicio',
+                   'fecha_finalizacion', 'ref_catastro', 'ref_catastro_finca', 'utm', 'autoconsumo',
+                   'fecha_ultimo_movimiento_tipo_autocons', 'ind_bono_social', 'esencialidad',
+                   'vivienda_habitual','cnae', 'condiciones_contractuales',
+                   'modo_facturacion_potencia', 'no_interrumpible',
                    'potencia_no_interrumpible', 'vas_trafo', 'periodicidad_facturacion',
                    'tipo_de_telegestion', 'icp_activado_telegestion', 'peaje_directo',
                    'deposito_garantia',)
@@ -110,6 +123,7 @@ class Contrato(XmlModel):
         self.contrato = XmlField('Contrato')
         self.tipo_contrato_atr = XmlField('TipoContratoATR')
         self.cups_principal = XmlField('CUPSPrincipal')
+        self.fecha_inicio = XmlField('FechaInicio')
         self.fecha_finalizacion = XmlField('FechaFinalizacion')
         self.ref_catastro = XmlField('RefCatastro')
         self.ref_catastro_finca = XmlField('RefCatastroFinca')
@@ -117,8 +131,7 @@ class Contrato(XmlModel):
         self.autoconsumo = Autoconsumo()
         self.fecha_ultimo_movimiento_tipo_autocons = XmlField('FechaUltimoMovimientoTipoAutocons')
         self.ind_bono_social = XmlField('IndBonoSocial')
-        self.ind_esencial = XmlField('IndEsencial')
-        self.fecha_ultimo_movimiento_ind_esencial = XmlField('FechaUltimoMovimientoIndEsencial')
+        self.esencialidad = Esencialidad()
         self.vivienda_habitual = XmlField('ViviendaHabitual')
         self.cnae = XmlField('CNAE')
         self.condiciones_contractuales = CondicionesContractuales()
@@ -131,19 +144,33 @@ class Contrato(XmlModel):
         self.icp_activado_telegestion = XmlField('ICPActivadoTelegestion')
         self.peaje_directo = XmlField('PeajeDirecto')
         self.deposito_garantia = XmlField('DepositoGarantia')
-
         super(Contrato, self).__init__('Contrato', 'contrato')
+
+
+class Esencialidad(XmlModel):
+
+    _sort_order = ('esencialidad', 'ind_esencial_no_vigente', 'ind_esencial',
+                   'fecha_ultimo_movimiento_ind_esencial')
+
+    def __init__(self):
+        self.esencialidad = XmlField('Esencialidad')
+        self.ind_esencial_no_vigente = XmlField('IndEsencialNoVigente')
+        self.ind_esencial = XmlField('IndEsencial')
+        self.fecha_ultimo_movimiento_ind_esencial = XmlField('FechaUltimoMovimientoIndEsencial')
+        super(Esencialidad, self).__init__('Esencialidad', 'esencialidad')
 
 
 class CondicionesContractuales(XmlModel):
 
-    _sort_order = ('condiciones_contractuales', 'tarifa_atr', 'potencias_contratadas', 'modo_control_potencia')
+    _sort_order = ('condiciones_contractuales', 'tarifa_atr', 'potencias_contratadas',
+                   'modo_control_potencia', 'ind_potencia_temporal')
 
     def __init__(self):
         self.condiciones_contractuales = XmlField('CondicionesContractuales')
         self.tarifa_atr = XmlField('TarifaATR')
         self.potencias_contratadas = PotenciasContratadas()
         self.modo_control_potencia = XmlField('ModoControlPotencia')
+        self.ind_potencia_temporal = XmlField('IndPotenciaTemporal')
         super(CondicionesContractuales, self).__init__('CondicionesContractuales', 'condiciones_contractuales')
 
 

@@ -88,7 +88,7 @@
             <ImpuestoElectrico>
                 <BaseImponible>0.00</BaseImponible>
                 <Porcentaje>0.00000000</Porcentaje>
-                <Importe>0.00</Importe>
+                <Importe>0.000</Importe>
             </ImpuestoElectrico>
             <IVA>
                 <BaseImponible>63.21</BaseImponible>

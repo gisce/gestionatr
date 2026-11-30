@@ -22,6 +22,7 @@
       <IdContrato>
         <CodContrato>00001</CodContrato>
       </IdContrato>
+      <FechaInicio>2019-01-01</FechaInicio>
       <FechaFinalizacion>2020-01-01</FechaFinalizacion>
       <RefCatastro>1234567890qwertyuiop</RefCatastro>
       <RefCatastroFinca>1234567890qwer</RefCatastroFinca>

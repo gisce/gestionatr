@@ -170,6 +170,15 @@ def get_autoconsumo(tipus_info='comer', multi=False):
     }
     datos_suministro.feed(datos_suministro_fields)
 
+    # DatosReparto
+    datos_reparto = c1.DatosReparto()
+    datos_reparto_fields = {
+        'fecha_inicio_reparto': '2020-01-31',
+        'ind_reparto_horario': 'N',
+        'coeficiente_reparto': '0.20',
+    }
+    datos_reparto.feed(datos_reparto_fields)
+
     # UTM
     utm = c1.UTM()
     utm_fields = {
@@ -261,6 +270,11 @@ def get_autoconsumo(tipus_info='comer', multi=False):
         'colectivo': 'S',
         'datos_inst_gen': [datos_1],
     }
+    datos_cau.feed(datos_cau_fields)
+    if tipus_info == 'P0':
+        datos_cau.feed({
+            'datos_reparto': datos_reparto,
+        })
     datos_cau.feed(datos_cau_fields)
 
     # Autoconsumo
@@ -539,6 +553,7 @@ class test_C1(unittest.TestCase):
 
         contrato_fields = {
             'id_contrato': id_contrato,
+            'fecha_inicio': '2019-01-01',
             'data_finalitzacio': '2020-01-01',
             'ref_catastro': '1234567890qwertyuiop',
             'ref_catastro_finca': '1234567890qwer',
@@ -2727,7 +2742,7 @@ class test_M2(unittest.TestCase):
 
     def test_create_pas02_rej(self):
         # MensajeRechazo
-        mensaje_rechazo = m2.MensajeRechazo()
+        mensaje_rechazo = m2.MensajeRechazoModificacionDeATRUnidir()
 
         # Cabecera
         cabecera = get_header(process='M2', step='02')
@@ -2770,10 +2785,18 @@ class test_M2(unittest.TestCase):
         }
         registros_documento.feed(registros_documento_fields)
 
+        # Datos CAU
+        datos_cau = c1.DatosCAU()
+        datos_cau_fields = {
+            'cau': 'ES1234000000000001JN0FA001',
+        }
+        datos_cau.feed(datos_cau_fields)
+
         rechazos_fields = {
             'fecha_rechazo': '2016-07-20',
             'rechazo_list': [r1, r2],
             'registros_documento': registros_documento,
+            'datos_cau': datos_cau
         }
         rechazos.feed(rechazos_fields)
 
@@ -3377,6 +3400,14 @@ class test_P0(unittest.TestCase):
         }
         estado_contratable.feed(estado_contratable_fields)
 
+        # SolicitudEnCurso
+        solicitud_en_curso = p0.SolicitudEnCurso()
+        solicitud_en_curso_fields = {
+            'tipo_solicitud_en_curso': 'C100',
+            'paso_cambio_comercializador_en_curso': '02',
+        }
+        solicitud_en_curso.feed(solicitud_en_curso_fields)
+
         # PotenciasContratadas
         potencias_contratadas = p0.PotenciasContratadas()
         potencias_contratadas_fields = {
@@ -3389,11 +3420,12 @@ class test_P0(unittest.TestCase):
         condiciones_contractuales_fields = {
             'tarifa_atr': '018',
             'potencias_contratadas': potencias_contratadas,
-            'modo_control_potencia': '1'
+            'modo_control_potencia': '1',
+            'ind_potencia_temporal': 'N',
         }
         condiciones_contractuales.feed(condiciones_contractuales_fields)
 
-        autoconsumo = get_autoconsumo('comer')
+        autoconsumo = get_autoconsumo('P0')
 
         # UTM contracte
         utm_c = c1.UTM()
@@ -3405,11 +3437,21 @@ class test_P0(unittest.TestCase):
         }
         utm_c.feed(utm_c_fields)
 
+        # Esencialidad
+        esencialidad = p0.Esencialidad()
+        esencialidad_fields = {
+            'ind_esencial_no_vigente': 'N',
+            'ind_esencial': '00',
+            'fecha_ultimo_movimiento_ind_esencial': '2016-05-05',
+        }
+        esencialidad.feed(esencialidad_fields)
+
         # Contrato
         contrato = p0.Contrato()
         contrato_fields = {
             'tipo_contrato_atr': '03',
             'cups_principal': 'ES1234000000000001JN0F',
+            'fecha_inicio': '2020-01-31',
             'fecha_finalizacion': '2020-03-31',
             'ref_catastro': '1234567890qwertyuiop',
             'ref_catastro_finca': '1234567890qwer',
@@ -3417,7 +3459,7 @@ class test_P0(unittest.TestCase):
             'autoconsumo': autoconsumo,
             'fecha_ultimo_movimiento_tipo_autocons': '2020-01-01',
             'ind_bono_social': 'N',
-            'ind_esencial': '00',
+            'esencialidad': esencialidad,
             'fecha_ultimo_movimiento_ind_esencial': '2016-05-05',
             'vivienda_habitual': 'S',
             'cnae': '9820',
@@ -3596,9 +3638,10 @@ class test_P0(unittest.TestCase):
         envio_informacion_ps = p0.EnvioInformacionPS()
         envio_informacion_ps_fields = {
             'resultado_validacion_cliente': 'S',
+            'suspension_suministro_impago': 'N',
             'en_vigor': 'S',
             'estado_contratable': estado_contratable,
-            'existe_solicitud_en_curso': 'S',
+            'solicitud_en_curso': solicitud_en_curso,
             'tipo_solicitud_en_curso': 'C100',
             'contrato': contrato,
             'potencia_maxima_autorizada': '10000',
@@ -3690,7 +3733,9 @@ class test_Q1(unittest.TestCase):
         expediente.feed({'numero_expediente': "123123132", 'codigo_solicitud': "333222111"})
 
         cabecera_fields = {
+            'recibo': 'N',
             'codigo_fiscal_factura': "123456798",
+            'factura_dispuesta_al_pago': 'S',
             'tipo_factura': "N",
             'motivo_facturacion': "01",
             'codigo_factura_rectificada_anulada': "33333",
@@ -3698,16 +3743,16 @@ class test_Q1(unittest.TestCase):
         }
         cabecera.feed(cabecera_fields)
         # Medidas
-        medidas = q1.Medidas()
+        medidas = f1.Medidas()
 
         # ModeloAparato 1
-        ma1 = q1.ModeloAparato()
+        ma1 = f1.ModeloAparato()
 
         # Integrador 1
-        i1 = q1.Integrador()
+        i1 = f1.Integrador()
 
         # LecturaDesde
-        lectura_desde = q1.LecturaDesde()
+        lectura_desde = f1.LecturaDesde()
         lectura_desde_fields = {
             'fecha': '2014-04-18',
             'procedencia': '20',
@@ -3716,7 +3761,7 @@ class test_Q1(unittest.TestCase):
         lectura_desde.feed(lectura_desde_fields)
 
         # LecturaHasta
-        lectura_hasta = q1.LecturaHasta()
+        lectura_hasta = f1.LecturaHasta()
         lectura_hasta_fields = {
             'fecha': '2014-05-18',
             'procedencia': '20',
@@ -3727,10 +3772,10 @@ class test_Q1(unittest.TestCase):
         integrador_fields = {
             'magnitud': 'R2',
             'codigo_periodo': '20',
-            'constante_multiplicadora': '1',
-            'numero_ruedas_enteras': '10',
-            'numero_ruedas_decimales': '20',
-            'consumo_calculado': '5000',
+            'constante_multiplicadora': 1.0,
+            'numero_ruedas_enteras': 10,
+            'numero_ruedas_decimales': 20,
+            'consumo_calculado': 5000,
             'lectura_desde': lectura_desde,
             'lectura_hasta': lectura_hasta,
         }
@@ -3741,17 +3786,17 @@ class test_Q1(unittest.TestCase):
             'marca_aparato': '135',
             'numero_serie': '012',
             'tipo_dhedm': '2',
-            'integrador_list': [i1],
+            'integrador': [i1],
         }
         ma1.feed(modelo_aparato_fields)
 
         # ModeloAparato 2
-        ma2 = q1.ModeloAparato()
+        ma2 = f1.ModeloAparato()
         # Integrador 1
-        i1 = q1.Integrador()
+        i1 = f1.Integrador()
 
         # LecturaDesde
-        lectura_desde = q1.LecturaDesde()
+        lectura_desde = f1.LecturaDesde()
         lectura_desde_fields = {
             'fecha': '2014-04-18',
             'procedencia': '30',
@@ -3760,7 +3805,7 @@ class test_Q1(unittest.TestCase):
         lectura_desde.feed(lectura_desde_fields)
 
         # LecturaHasta
-        lectura_hasta = q1.LecturaHasta()
+        lectura_hasta = f1.LecturaHasta()
         lectura_hasta_fields = {
             'fecha': '2014-05-18',
             'procedencia': '30',
@@ -3771,20 +3816,20 @@ class test_Q1(unittest.TestCase):
         integrador_fields = {
             'magnitud': 'R3',
             'codigo_periodo': '30',
-            'constante_multiplicadora': '1',
-            'numero_ruedas_enteras': '10',
-            'numero_ruedas_decimales': '20',
-            'consumo_calculado': '5000',
+            'constante_multiplicadora': 1.0,
+            'numero_ruedas_enteras': 10,
+            'numero_ruedas_decimales': 20,
+            'consumo_calculado': 5000,
             'lectura_desde': lectura_desde,
             'lectura_hasta': lectura_hasta,
         }
         i1.feed(integrador_fields)
 
         # Integrador 2
-        i2 = q1.Integrador()
+        i2 = f1.Integrador()
 
         # LecturaDesde
-        lectura_desde = q1.LecturaDesde()
+        lectura_desde = f1.LecturaDesde()
         lectura_desde_fields = {
             'fecha': '2014-04-18',
             'procedencia': '30',
@@ -3793,7 +3838,7 @@ class test_Q1(unittest.TestCase):
         lectura_desde.feed(lectura_desde_fields)
 
         # LecturaHasta
-        lectura_hasta = q1.LecturaHasta()
+        lectura_hasta = f1.LecturaHasta()
         lectura_hasta_fields = {
             'fecha': '2014-05-18',
             'procedencia': '40',
@@ -3802,7 +3847,7 @@ class test_Q1(unittest.TestCase):
         lectura_hasta.feed(lectura_hasta_fields)
 
         # Ajuste
-        ajuste = q1.Ajuste()
+        ajuste = f1.Ajuste()
         ajuste_fields = {
             'codigo_motivo_ajuste': '01',
             'ajuste_por_integrador': 1500.0,
@@ -3810,25 +3855,39 @@ class test_Q1(unittest.TestCase):
         }
         ajuste.feed(ajuste_fields)
 
-        # Anomalia
-        anomalia = q1.Anomalia()
-        anomalia_fields = {
-            'tipo_anomalia': '05',
-            'comentarios': 'Comentarios Anomalia',
+        # MotivoEstimacion
+        evidencias1 = f1.Evidencias()
+        evidencias1.feed({
+            'evidencias_distribuidor': 'https://hibirihibiri.evidencia1.com',
+        })
+
+        evidencias2 = f1.Evidencias()
+        evidencias2.feed({
+            'evidencias_distribuidor': 'https://hibirihibiri.evidencia2.com',
+        })
+
+        evidencias = [evidencias1, evidencias2]
+
+        motivo_estimacion = f1.MotivoEstimacion()
+        motivo_estimacion_fields = {
+            'motivo_de_estimacion': '08',
+            'comentarios': 'Ojo! Avispas!!',
+            'evidencias': evidencias,
+            'fecha_intento_lectura': '2014-05-17T22:13:37',
         }
-        anomalia.feed(anomalia_fields)
+        motivo_estimacion.feed(motivo_estimacion_fields)
 
         integrador_fields = {
             'magnitud': 'R3',
             'codigo_periodo': '30',
-            'constante_multiplicadora': '1',
-            'numero_ruedas_enteras': '10',
-            'numero_ruedas_decimales': '20',
-            'consumo_calculado': '5000',
+            'constante_multiplicadora': 1.0,
+            'numero_ruedas_enteras': 10,
+            'numero_ruedas_decimales': 20,
+            'consumo_calculado': 5000,
             'lectura_desde': lectura_desde,
             'lectura_hasta': lectura_hasta,
             'ajuste': ajuste,
-            'anomalia': anomalia,
+            'motivo_estimacion': motivo_estimacion,
             'fecha_hora_maximetro': '2014-05-18T22:13:37',
         }
         i2.feed(integrador_fields)
@@ -3838,13 +3897,13 @@ class test_Q1(unittest.TestCase):
             'marca_aparato': '136',
             'numero_serie': '012',
             'tipo_dhedm': '3',
-            'integrador_list': [i1, i2],
+            'integrador': [i1, i2],
         }
         ma2.feed(modelo_aparato_fields)
 
         medidas_fields = {
             'cod_pm': '1112223334445556667779',
-            'modelo_aparato_list': [ma1, ma2],
+            'modelo_aparato': [ma1, ma2],
         }
         medidas.feed(medidas_fields)
         energia_neta_gen = f1.EnergiaNetaGen()
@@ -3924,6 +3983,8 @@ class test_Q1(unittest.TestCase):
         datos_cau = f1.DatosCAU()
         datos_cau_fields = {
             'cau': 'ES1234000000000001JN0FA001',
+            'tipo_autoconsumo': '11',
+            'tipo_subseccion': '10',
             'colectivo': 'S',
             'esquema_medida': 'B',
             'instalacion_gen_autoconsumo_list': [inst_gen_autoconsumo],
@@ -3959,8 +4020,6 @@ class test_Q1(unittest.TestCase):
         periodo.feed(periodo_fields)
 
         datos_fields = {
-            'tipo_autoconsumo': '11',
-            'tipo_subseccion': '10',
             'tipo_cups': '01',
             'marca_medida_con_perdidas': 'N',
             'vas_trafo': 0,
@@ -4024,6 +4083,46 @@ class test_Q1(unittest.TestCase):
             }
         )
 
+        # JustificacionRectificacion
+        justificacion_rectificacion = f1.JustificacionRectificacion()
+        justificacion_rectificacion_fields = {
+            'motivo_rectificacion_facturacion': '01',
+            'motivo_de_estimacion': '08',
+            'comentarios': 'Métete tú ahí con esas avispas, listo',
+        }
+        justificacion_rectificacion.feed(justificacion_rectificacion_fields)
+
+        # InteresesPorRectificacion
+        facturas_rectificadas1 = f1.FacturasRectificadas()
+        facturas_rectificadas1.feed({
+            'numero_factura_rectificada': '987654',
+        })
+
+        facturas_rectificadas2 = f1.FacturasRectificadas()
+        facturas_rectificadas2.feed({
+            'numero_factura_rectificada': '654321',
+        })
+
+        intereses_por_rectificacion = f1.InteresesPorRectificacion()
+        intereses_por_rectificacion_fields = {
+            'facturas_rectificadas': [facturas_rectificadas1, facturas_rectificadas2],
+            'concepto_informado': '93',
+            'magnitud_integrador': 'AE',
+            'codigo_periodo': '92',
+            'fecha_desde': '2014-03-18',
+            'fecha_hasta': '2014-04-18',
+            'unidades_concepto': 27,
+        }
+        intereses_por_rectificacion.feed(intereses_por_rectificacion_fields)
+
+        # ProrrateoRegularizacion
+        prorrateo_regularizacion = f1.ProrrateoRegularizacion()
+        prorrateo_regularizacion_fields = {
+            'importe_prorrateado': 12.5,
+            'numero_prorrateos': 4,
+        }
+        prorrateo_regularizacion.feed(prorrateo_regularizacion_fields)
+
         mensaje_saldo_lecturas_facturacion_fields = {
             'cabecera': cabecera,
             'datos': datos,
@@ -4031,6 +4130,9 @@ class test_Q1(unittest.TestCase):
             'autoconsumo': autoconsumo,
             'medidas': medidas,
             'informacion_consumidor': informacion_al_consumidor,
+            'justificacion_rectificacion': justificacion_rectificacion,
+            'intereses_por_rectificacion': intereses_por_rectificacion,
+            'prorrateo_regularizacion': prorrateo_regularizacion,
         }
         mensaje.feed(mensaje_saldo_lecturas_facturacion_fields)
         mensaje.build_tree()
@@ -7243,7 +7345,10 @@ class test_F1(unittest.TestCase):
 
     def setUp(self):
         self.xml_f101_factura_atr = open(get_data("f101_factura_atr.xml"), "rb")
-        self.xml_f101_factura_atr_autoconsumo_output = open(get_data("f101_factura_atr_autoconsumo_output.xml"), "rb")
+        self.xml_f101_factura_atr_autoconsumo_20td = open(
+            get_data("f101_factura_atr_autoconsum_20td.xml"), "rb")
+        self.xml_f101_factura_atr_autoconsumo_output = open(
+            get_data("f101_factura_atr_autoconsumo_output.xml"), "rb")
         self.xml_f101_factura_otros = open(
             get_data("f101_factura_otros.xml"), "rb"
         )
@@ -7313,6 +7418,7 @@ class test_F1(unittest.TestCase):
         datos_generales_factura_for_atr.feed(
             {
                 'codigo_fiscal_factura': 'F0001',
+                'factura_dispuesta_al_pago': 'S',
                 'tipo_factura': 'N',
                 'motivo_facturacion': '01',
                 'codigo_factura_rectificada_anulada': None,
@@ -7330,6 +7436,7 @@ class test_F1(unittest.TestCase):
 
         datos_generales_factura_for_otros.feed(
             {
+                'recibo': 'N',
                 'codigo_fiscal_factura': 'F0001',
                 'tipo_factura': 'N',
                 'motivo_facturacion': '01',
@@ -7508,9 +7615,9 @@ class test_F1(unittest.TestCase):
 
         ivas_atr = [iva_atr]
 
-        integrador = f1.Integrador()
+        self.integrador = f1.Integrador()
 
-        integrador.feed(
+        self.integrador.feed(
             {
                 'magnitud': 'AE',
                 'codigo_periodo': '10',
@@ -7521,16 +7628,16 @@ class test_F1(unittest.TestCase):
                 'lectura_desde': lectura_desde,
                 'lectura_hasta': lectura_hasta,
                 'ajuste': None,
-                'anomalia': None,
+                'motivo_estimacion': None,
                 'fecha_hora_maximetro': None,
             }
         )
 
-        integradores = [integrador]
+        integradores = [self.integrador]
 
-        aparato = f1.ModeloAparato()
+        self.aparato = f1.ModeloAparato()
 
-        aparato.feed(
+        self.aparato.feed(
             {
                 'tipo_aparato': 'CC',
                 'marca_aparato': 199,
@@ -7540,14 +7647,14 @@ class test_F1(unittest.TestCase):
             }
         )
 
-        aparatos = [aparato]
+        self.aparatos = [self.aparato]
 
-        medidas = f1.Medidas()
+        self.medidas = f1.Medidas()
 
-        medidas.feed(
+        self.medidas.feed(
             {
                 'cod_pm': 'ES1234000000000001JN0F',
-                'modelo_aparato': aparatos
+                'modelo_aparato': self.aparatos
             }
         )
 
@@ -7585,7 +7692,7 @@ class test_F1(unittest.TestCase):
                 'concepto_repercutible': None,
                 'iva': ivas_atr,
                 'iva_reducido': None,
-                'medidas': medidas,
+                'medidas': self.medidas,
                 'informacion_al_consumidor': informacion_al_consumidor,
             }
         )
@@ -7738,12 +7845,6 @@ class test_F1(unittest.TestCase):
                 'id_remesa': '0',
             }
         )
-        factura_atr = copy.deepcopy(self.factura_atr)
-        factura_atr.datos_generales_factura_atr.datos_factura_atr.feed({
-
-            'tipo_autoconsumo': '12',
-            'tipo_subseccion': '10',
-        })
 
         energia_neta_gen = f1.EnergiaNetaGen()
         termino_energia_neta_gen = f1.TerminoEnergiaNetaGen()
@@ -7832,10 +7933,14 @@ class test_F1(unittest.TestCase):
         datos_cau_fields = {
             'cau': 'ES1234000000000001JN0FA001',
             'colectivo': 'S',
+            'tipo_autoconsumo': '12',
+            'tipo_subseccion': '10',
             'esquema_medida': 'B',
             'instalacion_gen_autoconsumo_list': [inst_gen_autoconsumo],
         }
         datos_cau.feed(datos_cau_fields)
+
+        factura_atr = copy.deepcopy(self.factura_atr)
 
         autoconsumo = f1.Autoconsumo()
         autoconsumo_fields = {
@@ -7845,8 +7950,88 @@ class test_F1(unittest.TestCase):
             'datos_cau_list': [datos_cau]
         }
         autoconsumo.feed(autoconsumo_fields)
-        factura_atr.feed({'autoconsumo': autoconsumo})
-        autoconsumo.build_tree()
+
+        justificacion_rectificacion = f1.JustificacionRectificacion()
+        justificacion_rectificacion_fields = {
+            'motivo_rectificacion_facturacion': '01',
+            'motivo_de_estimacion': '08',
+            'comentarios': 'Métete tú ahí con esas avispas, listo',
+        }
+        justificacion_rectificacion.feed(justificacion_rectificacion_fields)
+
+        facturas_rectificadas1 = f1.FacturasRectificadas()
+        facturas_rectificadas1.feed({
+            'numero_factura_rectificada': '987654',
+        })
+
+        facturas_rectificadas2 = f1.FacturasRectificadas()
+        facturas_rectificadas2.feed({
+            'numero_factura_rectificada': '654321',
+        })
+
+        intereses_por_rectificacion = f1.InteresesPorRectificacion()
+        intereses_por_rectificacion_fields = {
+            'facturas_rectificadas': [facturas_rectificadas1, facturas_rectificadas2],
+            'concepto_informado': '93',
+            'magnitud_integrador': 'AE',
+            'codigo_periodo': '92',
+            'fecha_desde': '2014-03-18',
+            'fecha_hasta': '2014-04-18',
+            'unidades_concepto': 27,
+        }
+        intereses_por_rectificacion.feed(intereses_por_rectificacion_fields)
+
+        prorrateo_regularizacion = f1.ProrrateoRegularizacion()
+        prorrateo_regularizacion_fields = {
+            'importe_prorrateado': 12.5,
+            'numero_prorrateos': 4,
+        }
+        prorrateo_regularizacion.feed(prorrateo_regularizacion_fields)
+
+        evidencias1 = f1.Evidencias()
+        evidencias1.feed({
+            'evidencias_distribuidor': 'https://hibirihibiri.evidencia1.com',
+        })
+
+        evidencias2 = f1.Evidencias()
+        evidencias2.feed({
+            'evidencias_distribuidor': 'https://hibirihibiri.evidencia2.com',
+        })
+
+        evidencias = [evidencias1, evidencias2]
+
+        motivo_estimacion = f1.MotivoEstimacion()
+        motivo_estimacion_fields = {
+            'motivo_de_estimacion': '08',
+            'comentarios': 'Ojo! Avispas!!',
+            'evidencias': evidencias,
+            'fecha_intento_lectura': '2014-05-17T22:13:37',
+        }
+        motivo_estimacion.feed(motivo_estimacion_fields)
+
+        integrador = copy.deepcopy(self.integrador)
+        integrador.feed({
+            'motivo_estimacion': motivo_estimacion
+        })
+
+        aparato = copy.deepcopy(self.aparato)
+        aparato.feed({
+                'integrador': [integrador],
+        })
+
+        medidas = copy.deepcopy(self.medidas)
+        medidas.feed({
+                'modelo_aparato':[aparato],
+        })
+
+        factura_atr.feed({
+            'autoconsumo': autoconsumo,
+            'justificacion_rectificacion': justificacion_rectificacion,
+            'intereses_por_rectificacion': intereses_por_rectificacion,
+            'prorrateo_regularizacion': prorrateo_regularizacion,
+            'medidas': medidas,
+        })
+
         facturas.feed(
             {
                 'factura_atr': factura_atr,

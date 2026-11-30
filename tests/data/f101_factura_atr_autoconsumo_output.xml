@@ -165,10 +165,33 @@
                     </InstalacionGenAutoconsumo>
                 </DatosCAU>
             </Autoconsumo>
+            <JustificacionRectificacion>
+                <MotivoRectificacionFacturacion>01</MotivoRectificacionFacturacion>
+                <MotivoDeEstimacion>08</MotivoDeEstimacion>
+                <Comentarios>Métete tú ahí con esas avispas, listo</Comentarios>
+            </JustificacionRectificacion>
+            <InteresesPorRectificacion>
+                <FacturasRectificadas>
+                    <NumeroFacturaRectificada>987654</NumeroFacturaRectificada>
+                </FacturasRectificadas>
+                <FacturasRectificadas>
+                    <NumeroFacturaRectificada>654321</NumeroFacturaRectificada>
+                </FacturasRectificadas>
+                <ConceptoInformado>93</ConceptoInformado>
+                <MagnitudIntegrador>AE</MagnitudIntegrador>
+                <CodigoPeriodo>92</CodigoPeriodo>
+                <FechaDesde>2014-03-18</FechaDesde>
+                <FechaHasta>2014-04-18</FechaHasta>
+                <UnidadesConcepto>27.000</UnidadesConcepto>
+            </InteresesPorRectificacion>
+            <ProrrateoRegularizacion>
+                <ImporteProrrateado>12.50</ImporteProrrateado>
+                <NumeroProrrateos>4</NumeroProrrateos>
+            </ProrrateoRegularizacion>
             <ImpuestoElectrico>
                 <BaseImponible>0.00</BaseImponible>
                 <Porcentaje>0.00000000</Porcentaje>
-                <Importe>0.00</Importe>
+                <Importe>0.000</Importe>
             </ImpuestoElectrico>
             <IVA>
                 <BaseImponible>63.21</BaseImponible>
@@ -199,6 +222,19 @@
                             <Procedencia>30</Procedencia>
                             <Lectura>400.000</Lectura>
                         </LecturaHasta>
+                        <MotivoEstimacion>
+                            <MotivoDeEstimacion>08</MotivoDeEstimacion>
+                            <Comentarios>Ojo! Avispas!!</Comentarios>
+                            <Evidencias>
+                                <EvidenciasDistribuidor>https://hibirihibiri.evidencia1.com
+                                </EvidenciasDistribuidor>
+                            </Evidencias>
+                            <Evidencias>
+                                <EvidenciasDistribuidor>https://hibirihibiri.evidencia2.com
+                                </EvidenciasDistribuidor>
+                            </Evidencias>
+                            <FechaIntentoLectura>2014-05-17T22:13:37</FechaIntentoLectura>
+                        </MotivoEstimacion>
                     </Integrador>
                 </ModeloAparato>
             </Medidas>
