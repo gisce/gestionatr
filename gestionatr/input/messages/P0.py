@@ -29,15 +29,6 @@ class P0(Message, ProcessDeadline):
         else:
             return False
 
-    @property
-    def consentimiento_expreso(self):
-        tree = '{0}.ConsentimientoExpreso'.format(self._header)
-        data = get_rec_attr(self.obj, tree, False)
-        if data:
-            return data.text
-        else:
-            return False
-
     # Datos paso 02 aceptacion
     @property
     def resultado_validacion_cliente(self):
