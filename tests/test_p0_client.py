@@ -44,7 +44,8 @@ def fault(code):
     return envelope(node)
 
 
-def p0_reply(request, name, reverse=False, change=None, second_reason=False):
+def p0_reply(request, name, reverse=False, change=None, second_reason=False,
+             wrapper_tag='return'):
     sent = etree.fromstring(request.encode('utf-8') if isinstance(request, six.text_type) else request)
     request_header = sent.find('.//atr:Cabecera', NS)
     payload = fixture(name)
@@ -65,7 +66,7 @@ def p0_reply(request, name, reverse=False, change=None, second_reason=False):
         etree.SubElement(reason, '{%s}CodigoMotivo' % ATR).text = 'E5'
         etree.SubElement(reason, '{%s}Comentarios' % ATR).text = PASSWORD
     wrapper = etree.Element('{%s}syncResponse' % ATR)
-    etree.SubElement(wrapper, 'return').append(payload)
+    etree.SubElement(wrapper, wrapper_tag).append(payload)
     return envelope(wrapper)
 
 
@@ -137,6 +138,19 @@ class TestP0Client(unittest.TestCase):
         self.assertEqual(header.findtext('atr:CodigoDePaso', namespaces=NS), '01')
         self.assertEqual(header.findtext('atr:CUPS', namespaces=NS), PARAMS['cups'])
         self.assertNotIn('solicitud', PARAMS)
+
+    def test_diagnostic_accepts_qualified_paso02_wrapper(self):
+        for fixture_name, expected_status in (
+                ('p002_accept_min', 'success'),
+                ('p002_reject', 'functional_rejection')):
+            self.responses = [(200, lambda x: p0_reply(
+                x, fixture_name, wrapper_tag='{%s}Paso02' % ATR
+            ))]
+            result = self.diagnose()
+            self.assertEqual(result['status'], expected_status)
+            self.assertEqual(result['http_status'], 200)
+            self.assertEqual(result['soap_status'], 'valid')
+            self.assertEqual(result['attempts'], 1)
 
     def test_reversed_header_and_multiple_rejections(self):
         self.responses = [(200, lambda x: p0_reply(
