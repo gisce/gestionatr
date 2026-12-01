@@ -182,7 +182,7 @@ def classify_response(response, request, deadline, now):
 
     if payload.tag == ATR + 'syncResponse':
         wrapper = _children(payload)
-        if len(wrapper) != 1 or wrapper[0].tag not in ('return', ATR + 'return'):
+        if len(wrapper) != 1 or wrapper[0].tag not in ('return', ATR + 'return', ATR + 'Paso02'):
             return failure('unexpected_xml', 'valid')
         messages = _children(wrapper[0])
         if len(messages) != 1:
