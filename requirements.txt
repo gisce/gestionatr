@@ -5,3 +5,4 @@ click
 zeep
 suds-community
 six
+requests
