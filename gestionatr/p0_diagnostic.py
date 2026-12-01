@@ -175,7 +175,7 @@ def classify_response(response, request, deadline, now):
     payload = body[0]
     if payload.tag == soap + 'Fault':
         code = payload.findtext('faultcode') or payload.findtext(soap + 'Code/' + soap + 'Value') or ''
-        retry = code.rsplit(':', 1)[-1] in ('VersionMismatch', 'MustUnderstand', 'Client', 'Sender')
+        retry = code.rsplit(':', 1)[-1].split('.', 1)[0] in ('VersionMismatch', 'MustUnderstand', 'Client', 'Sender')
         return result('soap_fault', status, 'Fault', 'fault'), retry
     if not success_http:
         return result(_http_error(status), status), retry_http
