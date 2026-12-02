@@ -258,7 +258,7 @@ class DatosAceptacion(XmlModel):
 
 class Contrato(XmlModel):
 
-    _sort_order = ('contrato', 'id_contrato', 'data_finalitzacio', 'ref_catastro',
+    _sort_order = ('contrato', 'id_contrato', 'fecha_finalizacion', 'ref_catastro',
                    'ref_catastro_finca', 'utm', 'autoconsumo', 'tipo_contrato_atr',
                    'cups_principal', 'condiciones_contractuales', 'tipo_activacion_prevista',
                    'fecha_activacion_prevista')
@@ -266,7 +266,7 @@ class Contrato(XmlModel):
     def __init__(self):
         self.contrato = XmlField('Contrato')
         self.id_contrato = IdContrato()
-        self.data_finalitzacio = XmlField('FechaFinalizacion')
+        self.fecha_finalizacion = XmlField('FechaFinalizacion')
         self.ref_catastro = XmlField('RefCatastro')
         self.ref_catastro_finca = XmlField('RefCatastroFinca')
         self.utm = UTM()
