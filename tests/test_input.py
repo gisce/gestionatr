@@ -249,6 +249,7 @@ class test_C1(TestCaseCompat):
         # Contrato
         self.assertEqual(c.contrato.cod_contrato, u'00001')
         self.assertEqual(c.contrato.data_finalitzacio, u'2020-01-01')
+        self.assertEqual(c.contrato.fecha_finalizacion, u'2020-01-01')
         self.assertEqual(c.contrato.ref_catastro, u'1234567890qwertyuiop')
         self.assertEqual(c.contrato.ref_catastro_finca, u'1234567890qwer')
         utm_c = c.contrato.utm
