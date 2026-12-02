@@ -539,7 +539,7 @@ class test_C1(unittest.TestCase):
 
         contrato_fields = {
             'id_contrato': id_contrato,
-            'data_finalitzacio': '2020-01-01',
+            'fecha_finalizacion': '2020-01-01',
             'ref_catastro': '1234567890qwertyuiop',
             'ref_catastro_finca': '1234567890qwer',
             'utm': utm_c,
