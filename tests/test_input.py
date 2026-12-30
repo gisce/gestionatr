@@ -4484,6 +4484,10 @@ class test_P0(unittest.TestCase):
         self.assertEqual(len(p0.contrato.potencias_contratadas), 1)
         self.assertEqual(p0.contrato.potencias_contratadas[0][1], 6000)
         self.assertEqual(p0.contrato.tarifa_atr, u'018')
+        condiciones = p0.contrato.condiciones_contractuales
+        self.assertEqual(condiciones.tarifa_atr, u'018')
+        self.assertEqual(condiciones.potencias_contratadas, p0.contrato.potencias_contratadas)
+        self.assertEqual(condiciones.modo_control_potencia, p0.contrato.modo_control_potencia)
 
         self.assertEqual(p0.contrato.modo_facturacion_potencia, u'9')
         self.assertEqual(p0.contrato.no_interrumpible, u'S')

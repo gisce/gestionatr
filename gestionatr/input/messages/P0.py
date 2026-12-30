@@ -377,6 +377,15 @@ class Contrato(object):
         return data
 
     @property
+    def condiciones_contractuales(self):
+        data = False
+        try:
+            data = CondicionesContractuales(self.contrato.CondicionesContractuales)
+        except AttributeError:
+            pass
+        return data
+
+    @property
     def tarifa_atr(self):
         data = ''
         try:
